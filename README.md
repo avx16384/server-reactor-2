@@ -176,6 +176,174 @@ pnpm install
 pnpm dev        # tsx src/server.tsx
 ```
 
+### Demo code
+
+Real snippets taken from the demos in this repo.
+
+**`server-reactor-demo`** — hooks + `Partial` refresh + server event handler + query/cookie state:
+
+```tsx
+// demos/server-reactor-demo/src/server.tsx
+const sharedCounter = ofvalue(0)   // external value agent
+
+function StatePanelBody() {
+  const local = useValue(0)
+  const [shared, setShared] = useTrigger(sharedCounter)
+  const [tab, setTab] = useQueryValue<'summary' | 'events'>('tab', 'summary', { trigger: true })
+  const [theme, setTheme] = useCookieValue<'light' | 'dark'>('demo_theme', 'light', {
+    trigger: true, maxAge: 3600, sameSite: 'lax',
+  })
+
+  const increment = useEventHandler(() => {
+    local.value += 1
+    setShared(value => value + 1)
+  }, [], { channel: 'http' })
+
+  return (
+    <Panel title="Hook And Event State">
+      <StatGrid>
+        <Stat label="useValue" value={local.value} />
+        <Stat label="useTrigger shared" value={shared} />
+        <Stat label="query tab" value={String(tab)} />
+        <Stat label="cookie theme" value={String(theme)} />
+      </StatGrid>
+      <Row>
+        <Button onClick={increment} tone="primary">Increment</Button>
+      </Row>
+    </Panel>
+  )
+}
+
+// <Partial> wraps a region that refreshes in place after each server event
+function StatePanel() {
+  return (
+    <Partial path="/state/panel">
+      <StatePanelBody />
+    </Partial>
+  )
+}
+```
+
+**`server-reactor-core-tech-demo`** — register cached-tree and direct-mode routes on one center:
+
+```tsx
+// demos/server-reactor-core-tech-demo/src/server.tsx
+const center = createReactorCenter('core-tech-demo')
+
+// Cached tree mode: deep HTML trees reuse the writer tree + patch/cache
+center.registerSync(['request:http'], CachedRouteGroup, { mode: 'cached' })
+center.register(['request:http'], AsyncCachedRouteGroup, { mode: 'cached' })
+// Direct mode: rerun component + writer per request (lean, for JSON/stream APIs)
+center.registerSync(['request:http'], DirectApiRouteGroup, { mode: 'direct' })
+
+function StatusApi(): WriterNode {
+  const renderer = useRendererInfo()
+  return (
+    <ensure-response code={200} contentType="application/json">
+      <jsonobj>
+        <jsonprop name="ok" value={true} />
+        <jsonprop name="mode" value={renderer.mode} />
+        <jsonprop name="features">
+          <jsonarr>
+            <jsonitem value="hooks" />
+            <jsonitem value="jsonobj" />
+            <jsonitem value="stream" />
+          </jsonarr>
+        </jsonprop>
+      </jsonobj>
+    </ensure-response>
+  )
+}
+
+const { listen } = createHttpServer(center, { port: Number(process.env.PORT ?? 3210) })
+await listen()
+```
+
+**`reactor-mix-weixin`** — a plain-function direct-mode API handler for a WeChat Mini Program backend:
+
+```tsx
+// demos/reactor-mix-weixin/src/server.tsx
+function jsonResult(data: any, status?: number): WriterNode {
+  return ensureResponseWriter(
+    { status, contentType: 'application/json' },
+    [streamWriter(JSON.stringify(data))],
+  )
+}
+
+function handleApiDirect(ctx: RequestUnpack): WriterNode | null {
+  const { path, method, query, body } = ctx
+
+  if (path === '/wx/login' && method === 'POST') {
+    const code = body?.code
+    if (!code) return jsonResult({ errcode: 40029, errmsg: 'invalid code' })
+    const { openid, session_key } = jscode2session(code)
+    const skey = generateSkey()
+    sessionStore.set(skey, { openid, sessionKey: session_key, expiresAt: Date.now() + 86400 * 1000 })
+    return jsonResult({ errcode: 0, errmsg: 'ok', data: { skey, openid } })
+  }
+
+  if (path === '/wx/access-token') {
+    const token = getAccessToken()
+    return jsonResult({ errcode: 0, errmsg: 'ok', access_token: token })
+  }
+
+  return null // fall through to the HTML router
+}
+
+const center = createReactorCenter('weixin-server')
+center.registerSync(['request:http'], handleApiDirect, { mode: 'direct' })
+center.registerSync(['request:http'], HtmlRouter)
+```
+
+**`server-reactor-real-app-condition-demo`** — real-world API + NDJSON stream endpoints:
+
+```tsx
+// demos/server-reactor-real-app-condition-demo/src/server.tsx
+function ApiProjects(): WriterNode {
+  const req = useRequest()
+  const rows = filterProjects(req.query.status)
+  return json(apiEnvelope(rows, { count: rows.length, filter: req.query.status || 'all' }))
+}
+
+function ApiProjectDetail(): WriterNode {
+  const req = useRequest()
+  const id = req.path.split('/').filter(Boolean).at(-1) || ''
+  const project = projects.find(item => item.id === id)
+  const response = useResponse()
+  if (!project) {
+    response.status = 404
+    return json({ ok: false, error: 'project not found', id })
+  }
+  return json(apiEnvelope(project))
+}
+
+function ApiStream(): WriterNode {
+  return (
+    <ensure-response contentType="application/x-ndjson; charset=utf-8">
+      <stream source={streamString(JSON.stringify({ event: 'open' }) + '\n')} />
+      <stream source={streamString(JSON.stringify({ event: 'row', id: 'p1' }) + '\n')} />
+      <stream source={streamString(JSON.stringify({ event: 'close' }) + '\n')} />
+    </ensure-response>
+  )
+}
+```
+
+**`reactor-mix-cms`** — CMS with DataGrid admin + public website + Mini Program API:
+
+```tsx
+// demos/reactor-mix-cms/src/server.tsx
+const center = createReactorCenter('cms-server')
+
+// API endpoints run in direct mode (no patch/cache)
+center.register(['request:http'], handleApi, { mode: 'direct' })
+// HTML routes run through the JSX router (sync fast path, cacheable)
+center.register(['request:http'], HtmlRouter)
+
+// createHttpServer handles /__rc/ (sidecar) + /__island/ routes automatically
+const { listen } = createHttpServer(center)
+await listen()
+```
+
 ---
 
 ## Benchmarks
