@@ -17,3 +17,6 @@ static-report/
 # core-ast-ts is a local symlink for development only.
 # On the publish branch, package.json references the npmjs version instead.
 /core-ast-ts
+
+# publish branch sync worktree (created by scripts/sync-publish-branch.sh)
+.publish-worktree/
