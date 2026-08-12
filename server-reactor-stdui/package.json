@@ -1,0 +1,35 @@
+{
+  "name": "server-reactor-stdui",
+  "version": "0.4.0",
+  "description": "Base UI component library for server-reactor — DataGrid, Form, and interactive table components for server-rendered HTML",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "server-reactor": ">=0.11.0",
+    "server-reactor-stdlib": ">=0.6.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1",
+    "server-reactor": "^0.11.0",
+    "server-reactor-stdlib": "^0.6.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT"
+}

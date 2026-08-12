@@ -1,0 +1,32 @@
+{
+  "name": "server-reactor-channel-udp",
+  "version": "0.1.1",
+  "description": "UDP channel adapter for server-reactor — packs UDP datagrams into message-based ChannelPort with split/merge framing for >MTU messages",
+  "author": "phnics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "server-reactor": ">=0.8.0"
+  },
+  "devDependencies": {
+    "server-reactor": "workspace:*",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT"
+}

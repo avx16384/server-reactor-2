@@ -1,0 +1,21 @@
+{
+  "name": "reactor-hypermedia-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/server.tsx",
+    "presmoke": "pnpm --filter server-reactor-hypermedia build",
+    "smoke": "tsx src/smoke.ts"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "hypermedia": "workspace:*",
+    "server-reactor-hypermedia": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

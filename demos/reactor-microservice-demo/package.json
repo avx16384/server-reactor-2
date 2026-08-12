@@ -1,0 +1,20 @@
+{
+  "name": "reactor-microservice-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.tsx",
+    "demo": "node --experimental-strip-types src/server.tsx"
+  },
+  "dependencies": {
+    "fastify": "^5.3.0",
+    "server-reactor": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-microservice": "workspace:*",
+    "eventbus-ts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

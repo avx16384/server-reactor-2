@@ -1,0 +1,24 @@
+{
+  "name": "server-reactor-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.tsx",
+    "start": "tsx src/server.tsx",
+    "smoke": "tsx src/smoke.ts",
+    "e2e": "tsx src/e2e-playwright.ts",
+    "e2e:external": "DEMO_URL=http://127.0.0.1:3000 tsx src/e2e-playwright.ts"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-html-stdui": "workspace:*"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "server-reactor-light-client-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Light client benchmark — server functions, partial refresh, auto-generated __rc() calls. Demonstrates the light client framework layer.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.tsx",
+    "build": "echo 'no build step'",
+    "start": "tsx src/server.tsx"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-html-stdui": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

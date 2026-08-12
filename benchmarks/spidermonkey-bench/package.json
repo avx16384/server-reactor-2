@@ -1,0 +1,29 @@
+{
+  "name": "spidermonkey-bench",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:core": "esbuild node_modules/server-reactor/dist/reactor-core.js --bundle --format=iife --global-name=ReactorCore --outfile=servers/reactor-core.pak.js --platform=neutral --target=esnext --external:fs --external:path --external:url --external:stream --external:http --external:https --external:zlib --external:net --external:crypto",
+    "build:bridge": "esbuild src/zc-reactor-bridge.ts --bundle --format=iife --global-name=ZcReactorBridge --outfile=servers/zc-reactor-bridge.pak.js --platform=neutral --target=esnext --external:fs --external:path --external:url --external:stream --external:http --external:https --external:zlib --external:net --external:crypto",
+    "build:main": "esbuild src/main.tsx --bundle --format=iife --global-name=SpiderMonkeyApp --outfile=servers/main.pak.js --platform=neutral --target=esnext --jsx=transform --jsx-factory=jsx --external:fs --external:path --external:url --external:stream --external:http --external:https --external:zlib --external:net --external:crypto --external:os",
+    "build": "mkdir -p servers && pnpm build:core && pnpm build:bridge && pnpm build:main",
+    "bench": "npx tsx run.ts",
+    "bench:node": "npx tsx run.ts --only node",
+    "bench:rust": "npx tsx run.ts --only rust",
+    "bench:quick": "npx tsx run.ts --duration 3 --connections 50",
+    "bench:heavy": "npx tsx run.ts --duration 10 --connections 200 --pipelining 10",
+    "test:core-mixed": "pnpm build && cd ../../../../rust && cargo build -p rust-reactor-runtime --bin server && cd ../packages/server-reactor-packages/benchmarks/spidermonkey-bench && tsx smoke-core-mixed.ts",
+    "test:stdlib-contract": "pnpm build && cd ../../../../rust && cargo build -p rust-reactor-runtime --bin server && cd ../packages/server-reactor-packages/benchmarks/spidermonkey-bench && tsx stdlib-contract-smoke.ts",
+    "test:hotpath-multithread": "pnpm build && cd ../../../../rust && cargo build -p rust-reactor-runtime --bin server && cd ../packages/server-reactor-packages/benchmarks/spidermonkey-bench && tsx hotpath-multithread.ts"
+  },
+  "dependencies": {
+    "autocannon": "^7.0.0",
+    "server-reactor": "workspace:*",
+    "server-reactor-mozjs-stdlib": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3"
+  }
+}

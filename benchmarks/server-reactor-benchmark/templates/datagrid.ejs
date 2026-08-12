@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DataGrid — Employee Dashboard</title>
+  <style>
+    body{font-family:sans-serif;margin:0;background:#f8f9fa}
+    .header{background:#1a1a2e;color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+    .header h1{margin:0;font-size:1.3rem}
+    .toolbar{max-width:1400px;margin:1rem auto;padding:0 1rem;display:flex;justify-content:space-between;align-items:center}
+    .toolbar .info{color:#666;font-size:.85rem}
+    .toolbar .info strong{color:#1a1a2e}
+    .container{max-width:1400px;margin:0 auto;padding:0 1rem 2rem}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);font-size:.82rem}
+    th{background:#f5f5f5;padding:6px 10px;text-align:left;font-weight:600;font-size:.78rem;color:#555;white-space:nowrap;position:sticky;top:0}
+    td{padding:6px 10px;border-top:1px solid #eee;white-space:nowrap}
+    tr:hover{background:#f0f4ff}
+    .badge{display:inline-block;padding:1px 6px;border-radius:10px;font-size:.7rem;font-weight:600}
+    .badge-active{background:#e8f5e9;color:#2e7d32}
+    .badge-inactive{background:#f5f5f5;color:#999}
+    .badge-suspended{background:#ffebee;color:#c62828}
+    .summary{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-bottom:1rem}
+    .summary .card{background:#fff;border-radius:6px;padding:.75rem;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+    .summary .card .val{font-size:1.2rem;font-weight:700;color:#1a1a2e}
+    .summary .card .lbl{color:#888;font-size:.75rem}
+    .table-wrap{max-height:600px;overflow-y:auto;border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="header"><h1>Employee DataGrid</h1><div>HR Dashboard</div></div>
+  <div class="toolbar">
+    <div class="info">Showing <strong><%= rows.length %></strong> employees · Views: <strong><%= viewCount %></strong> · Last updated: <strong><%= lastUpdated %></strong></div>
+  </div>
+  <div class="container">
+    <div class="summary">
+      <div class="card"><div class="val"><%= summary.activeCount %></div><div class="lbl">Active</div></div>
+      <div class="card"><div class="val"><%= summary.inactiveCount %></div><div class="lbl">Inactive</div></div>
+      <div class="card"><div class="val"><%= summary.suspendedCount %></div><div class="lbl">Suspended</div></div>
+      <div class="card"><div class="val"><%= summary.avgScore %></div><div class="lbl">Avg Score</div></div>
+      <div class="card"><div class="val"><%= summary.totalRevenue %></div><div class="lbl">Total Revenue</div></div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><% columns.forEach(function(c) { %><th><%= columnLabels[c] %></th><% }); %></tr></thead>
+      <tbody>
+<% rows.forEach(function(r) { %>
+        <tr<% if (r.id === highlightRow) { %> style="background:#fff9c4"<% } %>><% columns.forEach(function(c) { %><% if (c === 'status') { %><td><span class="badge badge-<%= r[c] %>"><%= r[c] %></span></td><% } else if (c === 'revenue') { %><td>$<%= r.revenue.toFixed(2) %></td><% } else { %><td><%= r[c] %></td><% } %><% }); %></tr>
+<% }); %>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</body>
+</html>

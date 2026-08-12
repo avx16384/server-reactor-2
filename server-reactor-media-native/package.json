@@ -1,0 +1,28 @@
+{
+  "name": "server-reactor-media-native",
+  "version": "0.1.0",
+  "description": "Node.js native addon for media-base (ZLMediaKit recording & playback engine)",
+  "author": "phnics",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "gypfile": true,
+  "scripts": {
+    "build": "node-gyp rebuild",
+    "build:debug": "node-gyp rebuild --debug",
+    "pretest": "pnpm run build",
+    "test": "node --test test/index.test.js"
+  },
+  "dependencies": {
+    "node-addon-api": "^8.0.0"
+  },
+  "devDependencies": {
+    "node-gyp": "^10.0.0"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "src/",
+    "binding.gyp"
+  ],
+  "license": "MIT"
+}

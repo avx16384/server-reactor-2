@@ -1,0 +1,38 @@
+{
+  "name": "server-reactor-observable",
+  "version": "0.1.0",
+  "description": "C# style observable collections for server-reactor — ObservableList, ObservableDictionary, ObservableSet with ChangeCollector interface for fine-grained change notification",
+  "author": "phnics",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "server-reactor": ">=0.9.0"
+  },
+  "peerDependenciesMeta": {
+    "server-reactor": {
+      "optional": true
+    }
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "server-reactor": "workspace:*",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.5"
+  }
+}

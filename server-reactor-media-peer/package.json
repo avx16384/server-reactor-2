@@ -1,0 +1,36 @@
+{
+  "name": "server-reactor-media-peer",
+  "version": "0.1.0",
+  "description": "SMP peer protocol for server-reactor-media — DHT storage, EQL, SEPM, distributed mutex, endpoint routing",
+  "author": "phnics",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "module": "dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "eventbus-ts": "workspace:*",
+    "server-reactor-media": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  },
+  "files": [
+    "dist/"
+  ],
+  "license": "MIT"
+}

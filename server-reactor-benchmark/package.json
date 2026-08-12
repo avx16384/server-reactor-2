@@ -1,0 +1,38 @@
+{
+  "name": "server-reactor-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Performance benchmark comparing Express, Fastify, server-reactor, and Nunjucks",
+  "type": "module",
+  "scripts": {
+    "bench": "tsx --tsconfig tsconfig.json src/run.ts",
+    "bench:api": "tsx --tsconfig tsconfig.json src/run.ts api",
+    "bench:html": "tsx --tsconfig tsconfig.json src/run.ts html",
+    "bench:island": "tsx --tsconfig tsconfig.json src/run.ts island",
+    "bench:hooks": "tsx --tsconfig tsconfig.json src/run.ts hooks",
+    "bench:ws-bridge": "tsx --tsconfig tsconfig.json src/bench-ws-bridge.tsx",
+    "server:express": "tsx --tsconfig tsconfig.json src/servers/express.ts",
+    "server:fastify": "tsx --tsconfig tsconfig.json src/servers/fastify.ts",
+    "server:reactor": "tsx --tsconfig tsconfig.json src/servers/reactor.ts",
+    "server:nunjucks": "tsx --tsconfig tsconfig.json src/servers/nunjucks.ts",
+    "profile:hotpath": "node profile-hotpath.js"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^9.0.0",
+    "@fastify/view": "^11.1.1",
+    "ejs": "^5.0.2",
+    "express": "^5.1.0",
+    "fastify": "^5.3.0",
+    "nunjucks": "^3.2.0",
+    "server-reactor": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-channel-ws": "workspace:*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "0x": "^6.0.0",
+    "autocannon": "^8.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "server-reactor-html-core-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Core UI components for server-reactor — pure HTML templates, no client JavaScript. Classic MVC-style components demonstrating the template nature of the core framework.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

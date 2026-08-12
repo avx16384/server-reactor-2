@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>User <%= user.id %></title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    .field { margin: 0.5rem 0; }
+    .label { font-weight: 600; display: inline-block; width: 80px; }
+  </style>
+</head>
+<body>
+  <h1>User Detail</h1>
+  <div class="field"><span class="label">ID:</span> <%= user.id %></div>
+  <div class="field"><span class="label">Name:</span> <%= user.name %></div>
+  <div class="field"><span class="label">Email:</span> <%= user.email %></div>
+  <div class="field"><span class="label">Role:</span> <%= user.role %></div>
+  <div class="field"><span class="label">Active:</span> <%= user.active ? 'Yes' : 'No' %></div>
+  <a href="/html/users">Back to list</a>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "server-reactor-core-tech-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.tsx",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "farm:build": "farm build --input src/compile-demo.tsx --outDir dist-farm --target node --format esm",
+    "farm:check": "pnpm --filter farm-plugin-tricks build && pnpm --filter farm-plugin-server-reactor build && rm -rf dist-farm && pnpm farm:build && node scripts/verify-farm-build.mjs && rm -rf dist-farm"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-mix-html-streaming": "workspace:*"
+  },
+  "devDependencies": {
+    "@farmfe/core": "^1.7.11",
+    "@types/node": "^25.0.0",
+    "farm-plugin-server-reactor": "workspace:*",
+    "farm-plugin-tricks": "workspace:*",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3"
+  }
+}

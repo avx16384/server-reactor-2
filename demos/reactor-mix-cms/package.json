@@ -1,0 +1,32 @@
+{
+  "name": "reactor-mix-cms",
+  "version": "1.0.0",
+  "description": "CMS using reactor-mix mode — DataGrid admin + public website + WeChat Mini Program API",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.tsx",
+    "build": "farm build",
+    "start": "node dist/server.js",
+    "preview": "node dist/server.js",
+    "clean": "farm clean"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-html-stdui": "workspace:*",
+    "server-reactor-auth-stdlib": "workspace:*",
+    "better-sqlite3": "^11.0.0",
+    "jose": "^6.0.0",
+    "server-reactor-mix-html-streaming": "workspace:*"
+  },
+  "devDependencies": {
+    "@farmfe/cli": "^1.0.4",
+    "@farmfe/core": "^1.7.11",
+    "@farmfe/plugin-react": "^1.2.0",
+    "farm-plugin-orm": "workspace:*",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.0"
+  },
+  "license": "MIT"
+}

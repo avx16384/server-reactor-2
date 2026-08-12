@@ -1,0 +1,24 @@
+{
+  "name": "server-reactor-benchmark-withplugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Farm-plugin compiled server-reactor benchmark servers used by the main benchmark collector",
+  "type": "module",
+  "scripts": {
+    "generate": "tsx src/generate.ts",
+    "server:reactor": "tsx src/server.ts reactor",
+    "server:reactor-custom": "tsx src/server.ts reactor-custom"
+  },
+  "dependencies": {
+    "farm-plugin-server-reactor": "workspace:*",
+    "server-reactor": "workspace:*",
+    "server-reactor-benchmark": "workspace:*",
+    "server-reactor-channel-ws": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

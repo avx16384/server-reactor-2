@@ -1,0 +1,21 @@
+{
+  "name": "server-reactor-ws-bridge-native",
+  "version": "0.1.0",
+  "description": "Rust-powered WS bridge frame codec for reactor framework — napi-rs native addon",
+  "author": "phnics",
+  "license": "MIT",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "napi": {
+    "name": "server-reactor-ws-bridge-native",
+    "triples": {}
+  },
+  "scripts": {
+    "build": "napi build --platform --release && node scripts/write-dts.mjs",
+    "build-debug": "napi build --platform",
+    "prepublishOnly": "napi prepublish -t npm"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.6.2"
+  }
+}

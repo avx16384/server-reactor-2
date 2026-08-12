@@ -1,0 +1,19 @@
+node_modules/
+results/
+*.7z
+dist/
+dist-pak/
+flamegraphs/
+target/
+*.log
+.DS_Store
+__pycache__/
+.turbo/
+.farm-cache/
+coverage/
+*.bench.json
+static-report/
+
+# core-ast-ts is a local symlink for development only.
+# On the publish branch, package.json references the npmjs version instead.
+/core-ast-ts

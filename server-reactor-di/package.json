@@ -1,0 +1,35 @@
+{
+  "name": "server-reactor-di",
+  "version": "0.1.0",
+  "description": "server-reactor provider and hook integration for the di-system container.",
+  "author": "phnics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "pretest": "pnpm run build",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "di-system": ">=0.1.0",
+    "server-reactor": ">=0.11.0"
+  },
+  "devDependencies": {
+    "di-system": "workspace:*",
+    "server-reactor": "workspace:*",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT"
+}

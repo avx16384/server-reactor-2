@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard</title>
+  <style>
+    body{font-family:sans-serif;margin:0;background:#f8f9fa}
+    .header{background:#1a1a2e;color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+    .header h1{margin:0;font-size:1.3rem}
+    .header .user{color:#7c83ff}
+    .container{max-width:1200px;margin:1rem auto;padding:0 1rem}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+    .metric{background:#fff;border-radius:8px;padding:1rem;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+    .metric .value{font-size:1.6rem;font-weight:700;color:#1a1a2e}
+    .metric .label{color:#888;font-size:.8rem;margin-top:.25rem}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:1.5rem}
+    th{background:#f5f5f5;padding:8px 12px;text-align:left;font-weight:600;font-size:.85rem;color:#555}
+    td{padding:8px 12px;border-top:1px solid #eee;font-size:.9rem}
+    .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:600}
+    .badge.pending{background:#fff3e0;color:#e65100}
+    .badge.processing{background:#e3f2fd;color:#1565c0}
+    .badge.shipped{background:#e8f5e9;color:#2e7d32}
+    .badge.delivered{background:#f3e5f5;color:#7b1fa2}
+    .badge.cancelled{background:#ffebee;color:#c62828}
+  </style>
+</head>
+<body>
+  <div class="header"><h1>Dashboard</h1><div class="user">Admin</div></div>
+  <div class="container">
+    <div class="metrics">
+      <div class="metric"><div class="value">${{ "${%.1f}" | format(metrics.revenue / 1000) }}K</div><div class="label">Revenue</div></div>
+      <div class="metric"><div class="value">{{ metrics.orders }}</div><div class="label">Orders</div></div>
+      <div class="metric"><div class="value">{{ metrics.customers }}</div><div class="label">Customers</div></div>
+      <div class="metric"><div class="value">{{ "%.1f" | format(metrics.conversionRate * 100) }}%</div><div class="label">Conversion</div></div>
+    </div>
+    <h2>Recent Orders</h2>
+    <table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+{% for o in orders %}
+        <tr><td>#{{ o.id }}</td><td>User {{ o.userId }}</td><td>Product {{ o.productId }}</td><td>${{ "%.2f" | format(o.total) }}</td><td><span class="badge {{ o.status }}">{{ o.status }}</span></td><td>{{ o.date }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <h2>Top Products</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th></tr></thead>
+      <tbody>
+{% for p in products %}
+        <tr><td>{{ p.name }}</td><td>{{ p.category }}</td><td>${{ "%.2f" | format(p.price) }}</td><td>{{ p.stock }}</td><td>{{ p.rating }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

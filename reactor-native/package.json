@@ -1,0 +1,29 @@
+{
+  "name": "reactor-native",
+  "version": "0.1.0",
+  "description": "Rust-powered reactor acceleration — writer tree rendering, reconciliation, caching, and worker pool",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "reactor-native.linux-x64-gnu.node"
+  ],
+  "napi": {
+    "name": "reactor-native",
+    "triples": {
+      "additional": [
+        "x86_64-unknown-linux-gnu"
+      ]
+    }
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4"
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "build-debug": "napi build --platform",
+    "prepublishOnly": "napi prepublish -t npm"
+  }
+}

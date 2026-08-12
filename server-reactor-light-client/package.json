@@ -1,0 +1,26 @@
+{
+  "name": "server-reactor-light-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Light client framework for server-reactor — browser runtime, __rc() generation, partial refresh scripts. Provides browser-specific code generation on top of core mechanisms.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

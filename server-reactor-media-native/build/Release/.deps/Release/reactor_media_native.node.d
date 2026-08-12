@@ -1,0 +1,1 @@
+cmd_Release/reactor_media_native.node := ln -f "Release/obj.target/reactor_media_native.node" "Release/reactor_media_native.node" 2>/dev/null || (rm -rf "Release/reactor_media_native.node" && cp -af "Release/obj.target/reactor_media_native.node" "Release/reactor_media_native.node")

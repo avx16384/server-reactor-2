@@ -1,0 +1,43 @@
+{
+  "name": "server-reactor-html-stdui",
+  "version": "0.4.0",
+  "description": "HTML subsystem UI helpers for server-reactor — DataGrid, Form, and sidecar/island components for server-rendered HTML",
+  "author": "phnics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:demo-smoke": "tsx demo/smoke.ts",
+    "test:datagrid-playwright": "tsx demo/datagrid-playwright.ts",
+    "test:modal-playwright": "tsx demo/modal-playwright.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "server-reactor": ">=0.11.0",
+    "server-reactor-stdlib": ">=0.6.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1",
+    "server-reactor": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  },
+  "files": [
+    "dist",
+    "DESIGN.md",
+    "PRINCIPLES.md",
+    "COMPONENT_PLAN.md"
+  ],
+  "license": "MIT"
+}

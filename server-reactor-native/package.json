@@ -1,0 +1,51 @@
+{
+  "name": "server-reactor-native",
+  "version": "0.1.0",
+  "description": "Rust-powered reactor acceleration — writer tree rendering, reconciliation, caching, and worker pool",
+  "author": "phnics",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./index.js",
+      "types": "./index.d.ts"
+    },
+    "./server-reactor-adapter": {
+      "import": "./server-reactor-adapter.mjs",
+      "types": "./server-reactor-adapter.d.ts"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "server-reactor-adapter.mjs",
+    "server-reactor-adapter.d.ts",
+    "server-reactor-native.linux-x64-gnu.node",
+    "ARCHITECTURE.md"
+  ],
+  "napi": {
+    "name": "server-reactor-native",
+    "triples": {
+      "additional": [
+        "x86_64-unknown-linux-gnu"
+      ]
+    }
+  },
+  "license": "MIT",
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-mix-html-streaming": "workspace:*"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4",
+    "tsx": "^4.20.6"
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "build-debug": "napi build --platform",
+    "test:core-mixed": "tsx smoke/core-mixed.tsx",
+    "prepublishOnly": "napi prepublish -t npm"
+  }
+}

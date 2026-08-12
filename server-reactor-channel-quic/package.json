@@ -1,0 +1,32 @@
+{
+  "name": "server-reactor-channel-quic",
+  "version": "0.1.1",
+  "description": "QUIC channel adapter for server-reactor — direct ChannelPort over QUIC streams (no framing needed, QUIC has built-in message boundaries)",
+  "author": "phnics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "server-reactor": ">=0.8.0"
+  },
+  "devDependencies": {
+    "server-reactor": "workspace:*",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT"
+}

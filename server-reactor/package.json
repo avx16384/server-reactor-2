@@ -1,0 +1,45 @@
+{
+  "name": "server-reactor",
+  "version": "0.16.0",
+  "description": "Writer tree architecture — TSX as template language, StreamSource AsyncIterable, core <seq>/<text>/<stream>/<htmlele>, stdlib function components",
+  "author": "phnics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./jsx-runtime": {
+      "import": "./dist/jsx-runtime.js",
+      "types": "./dist/jsx-runtime.d.ts"
+    },
+    "./jsx-dev-runtime": {
+      "import": "./dist/jsx-dev-runtime.js",
+      "types": "./dist/jsx-dev-runtime.d.ts"
+    },
+    "./reactor-core.pak.js": "./dist-pak/reactor-core.pak.js"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "build:pak": "npm run build && esbuild dist/reactor-core.js --bundle --format=iife --target=esnext --outfile=dist-pak/reactor-core.pak.js --platform=neutral --external:fs --external:path --external:stream --external:http --external:https --external:url --external:util --external:zlib --external:crypto --external:events --external:net --external:tls --external:child_process --external:os --external:buffer --external:string_decoder --external:assert --external:vm --external:perf_hooks",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build:pak"
+  },
+  "devDependencies": {
+    "server-reactor-light-client": "workspace:*",
+    "typescript": "^5.4.0",
+    "vitest": "^3.2.0"
+  },
+  "files": [
+    "dist",
+    "dist-pak",
+    "MANUAL.md",
+    "ARCHITECTURE-cn.md",
+    "DESIGN-v2.md",
+    "DESIGN-island-partial.md",
+    "ROADMAP.md"
+  ],
+  "license": "MIT"
+}

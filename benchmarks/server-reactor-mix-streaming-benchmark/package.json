@@ -1,0 +1,28 @@
+{
+  "name": "server-reactor-mix-streaming-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mix-html-streaming benchmark: advanced demo and animation pages using useClientFunction, TreeBuilder, DirectRenderer",
+  "type": "module",
+  "scripts": {
+    "server": "tsx src/server.tsx results/core-benchmark-results.json --port 4182",
+    "e2e:advanced-demo": "BENCHMARK_RESULTS=results/core-benchmark-results.json tsx src/advanced-demo-playwright.ts",
+    "report:static": "node scripts/generate-static-report.mjs"
+  },
+  "dependencies": {
+    "echarts": "^6.0.0",
+    "server-reactor": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-html-stdui": "workspace:*",
+    "server-reactor-html-streaming-ui": "workspace:*",
+    "server-reactor-channel-ws": "workspace:*",
+    "server-reactor-mix-html-streaming": "workspace:*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}

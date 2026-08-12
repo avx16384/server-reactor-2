@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WebForm benchmark</title>
+  <style>
+    body{font-family:sans-serif;margin:0;background:#f6f7fb;color:#172033}
+    .header{background:#19324d;color:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+    .header h1{margin:0;font-size:1.25rem}
+    .container{max-width:1180px;margin:1rem auto;padding:0 1rem 2rem}
+    .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1rem}
+    .card{background:#fff;border:1px solid #dbe3ef;border-radius:6px;padding:.8rem}
+    .card .value{font-size:1.25rem;font-weight:700;color:#19324d}
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:1rem;align-items:start}
+    form,.side{background:#fff;border:1px solid #dbe3ef;border-radius:6px;padding:1rem}
+    fieldset{border:1px solid #e1e7f0;border-radius:6px;margin:0 0 1rem;padding:.75rem}
+    legend{font-weight:700;color:#19324d;padding:0 .4rem}
+    .field{display:grid;grid-template-columns:170px 1fr 120px;gap:.6rem;align-items:center;padding:.35rem 0;border-bottom:1px solid #eef2f7}
+    .field:last-child{border-bottom:0}
+    label{font-weight:600;color:#334155;font-size:.86rem}
+    input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:4px;padding:.45rem .55rem;font:inherit}
+    textarea{min-height:54px;resize:vertical}
+    .state{font-size:.78rem;color:#64748b}
+    .error{color:#c2410c;font-weight:700}
+    .actions{display:flex;gap:.6rem;align-items:center;margin-top:.75rem}
+    button{background:#19324d;color:#fff;border:0;border-radius:4px;padding:.55rem .9rem;font-weight:700;cursor:pointer}
+    .history{margin:0;padding:0;list-style:none}
+    .history li{padding:.45rem 0;border-bottom:1px solid #eef2f7;font-size:.84rem}
+    .history li:last-child{border-bottom:0}
+    .pill{display:inline-block;border-radius:999px;background:#e0f2fe;color:#075985;padding:.1rem .45rem;font-size:.75rem}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Account WebForm</h1>
+    <div>Version {{ form.version }}</div>
+  </div>
+  <div class="container">
+    <div class="summary">
+      <div class="card"><div class="value">{{ form.completionPercent }}%</div><div>Completion</div></div>
+      <div class="card"><div class="value">{{ form.submissions }}</div><div>Submissions</div></div>
+      <div class="card"><div class="value">{{ form.errors }}</div><div>Validation errors</div></div>
+      <div class="card"><div class="value">{{ form.status }}</div><div>Status</div></div>
+    </div>
+    <div class="layout">
+      <form method="post" action="/html/webform">
+        <input type="hidden" name="fieldIndex" value="{{ form.nextFieldIndex }}">
+        <input type="hidden" name="value" value="form-value-{{ form.version + 1 }}">
+        {% for group in form.fieldGroups %}
+          <fieldset>
+            <legend>{{ group.name }}</legend>
+            {% for field in group.fields %}
+              <div class="field">
+                <label>{{ field.label }}{% if field.required %} *{% endif %}</label>
+                {% if field.type == "textarea" %}
+                  <textarea name="{{ field.name }}">{{ field.value }}</textarea>
+                {% elif field.type == "select" %}
+                  <select name="{{ field.name }}">
+                    {% for option in field.options %}
+                      <option value="{{ option }}" {% if option == field.value %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                  </select>
+                {% else %}
+                  <input name="{{ field.name }}" type="{{ field.type }}" value="{{ field.value }}">
+                {% endif %}
+                <div class="state {% if field.error %}error{% endif %}">
+                  {% if field.error %}{{ field.error }}{% elif field.touched %}updated{% else %}stable{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+        <div class="actions">
+          <button type="submit">Submit update</button>
+          <span class="pill">single endpoint POST /html/webform</span>
+        </div>
+      </form>
+      <aside class="side">
+        <h2>Section Health</h2>
+        <ul class="history">
+          {% for section in form.sections %}
+            <li><strong>{{ section.name }}</strong>: {{ section.complete }}/{{ section.total }} complete, {{ section.errors }} errors</li>
+          {% endfor %}
+        </ul>
+        <h2>Recent Changes</h2>
+        <ul class="history">
+          {% for entry in form.history %}
+            <li><strong>v{{ entry.version }}</strong> {{ entry.field }} = {{ entry.value }}</li>
+          {% endfor %}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>

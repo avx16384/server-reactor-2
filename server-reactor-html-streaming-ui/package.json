@@ -1,0 +1,31 @@
+{
+  "name": "server-reactor-html-streaming-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Streaming UI components for server-reactor — DataGrid, Modal, animation-model using useClientFunction from mix-html-streaming",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-html-stdui": "workspace:*",
+    "server-reactor-light-client": "workspace:*",
+    "server-reactor-mix-html-streaming": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "reactor-mix-weixin",
+  "version": "1.0.0",
+  "description": "Reactor-mix server: website HTML + WeChat Mini Program API (direct-mode register for API, JSX for HTML)",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.tsx",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "server-reactor": "workspace:*",
+    "server-reactor-stdlib": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.0"
+  },
+  "license": "MIT"
+}
