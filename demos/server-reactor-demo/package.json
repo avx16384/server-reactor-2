@@ -11,9 +11,9 @@
     "e2e:external": "DEMO_URL=http://127.0.0.1:3000 tsx src/e2e-playwright.ts"
   },
   "dependencies": {
-    "server-reactor": "workspace:*",
+    "server-reactor": "^0.16.0",
     "server-reactor-light-client": "workspace:*",
-    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-stdlib": "^0.9.0",
     "server-reactor-html-stdui": "workspace:*"
   },
   "devDependencies": {

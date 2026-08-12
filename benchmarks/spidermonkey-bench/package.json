@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "autocannon": "^7.0.0",
-    "server-reactor": "workspace:*",
+    "server-reactor": "^0.16.0",
     "server-reactor-mozjs-stdlib": "workspace:*"
   },
   "devDependencies": {

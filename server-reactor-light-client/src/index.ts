@@ -106,14 +106,7 @@ export function getClientFnScriptHtml(centerId: string): any {
   // are registered inside island/Partial boundaries that render lazily; if we
   // build the script eagerly during JSX evaluation, functions registered by
   // deferred island content (cf_1, cf_2, …) are missing from the output.
-  //
-  // The writeFn MUST be synchronous: pages resolve through the sync fast path
-  // (executeWriterAsync uses writer.execute() when no stream nodes exist), and
-  // an async writeFn is silently dropped there (`customImpl.write` returns ''
-  // for Promises), which leaves cf_N() undefined in the browser. Registration
-  // is eager (extractEventHandlers registers during JSX evaluation, before the
-  // tree writes), so reading the registry synchronously here is safe.
-  return new CustomWriter(() => {
+  return new CustomWriter(async () => {
     const parts: string[] = []
     // Server function proxy (must come first — defines __serverCall + __server)
     if (registry.serverFnSize > 0) {

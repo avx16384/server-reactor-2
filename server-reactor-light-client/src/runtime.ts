@@ -182,16 +182,13 @@ function __rc_call(path,a,h,q,p,c){
 function __rc(id,a,p,c){
   var h={'Content-Type':'application/json'},q=location.search?location.search.slice(1):'';
   var cv=__rc_client_values();
-  var t=window.event&&window.event.currentTarget,td,th,pt,started=Date.now(),wasLoadingText=false;
+  var t=window.event&&window.event.currentTarget,td,th,pt,started=Date.now();
   if(t&&t.setAttribute){
     td=t.disabled;
     th=t.innerHTML;
     t.setAttribute('data-reactor-loading','true');
     t.setAttribute('aria-busy','true');
-    if((t.tagName==='BUTTON'||t.getAttribute('role')==='button')&&t.textContent){
-      t.textContent=t.getAttribute('data-reactor-loading-text')||'Loading...';
-      wasLoadingText=true
-    }
+    if((t.tagName==='BUTTON'||t.getAttribute('role')==='button')&&t.textContent)t.textContent=t.getAttribute('data-reactor-loading-text')||'Loading...';
     if('disabled'in t)t.disabled=true
   }
   if(p){
@@ -214,11 +211,7 @@ function __rc(id,a,p,c){
     .catch(function(e){console.error('__rc error:',e);if(c==='ws'||c==='http')alert('server-reactor sidecar '+c+' error: '+(e&&e.message||e))})
     .finally(function(){
       if(t&&t.removeAttribute){
-        // Only restore innerHTML when we actually replaced the element's text
-        // with "Loading..." — otherwise (e.g. form submit where the event
-        // target is the island root <form>) the restore would revert the
-        // freshly merged island content.
-        if(wasLoadingText&&th!==undefined)t.innerHTML=th;
+        if(th!==undefined)t.innerHTML=th;
         t.removeAttribute('data-reactor-loading');
         t.removeAttribute('aria-busy');
         if('disabled'in t)t.disabled=td

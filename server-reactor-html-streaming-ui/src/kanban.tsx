@@ -16,7 +16,6 @@ import {
   useIsland,
   useParameterizedEventHandler,
   useMemo,
-  useValue,
   type WriterNode,
 } from 'server-reactor'
 import { useClientFunction } from 'server-reactor-mix-html-streaming'
@@ -105,39 +104,33 @@ function KanbanBoardBody(props: KanbanBodyProps): WriterNode {
     .stdui-stream-kanban-editor-btn.primary{background:#0ea5e9;color:#fff;border-color:#0ea5e9}
   `, { global: true })
 
-  // Self-controlled card state: the partial re-render after a sidecar commit
-  // re-executes this body at a stable hook index, so useValue keeps the latest
-  // card list instead of resetting to the props captured at page render time.
-  const cardsState = useValue(() => cards)
-
   // Build a lookup of card -> columnId. Callers may carry columnId on each card
   // (duck-typed) so they can keep a flat card array. Falls back to the first
   // column when no columnId is provided.
   const cardColumnMap = useMemo(() => {
     const map = new Map<string, string>()
-    for (const card of cardsState.value as Array<KanbanCard & { columnId?: string }>) {
+    for (const card of cards as Array<KanbanCard & { columnId?: string }>) {
       if (card.columnId) map.set(card.id, card.columnId)
     }
     return map
-  }, [cardsState.value])
+  }, [cards])
 
   const grouped = useMemo(() => {
     const map = new Map<string, KanbanCard[]>()
     for (const col of columns) map.set(col.id, [])
-    for (const card of cardsState.value) {
+    for (const card of cards) {
       const colId = cardColumnMap.get(card.id) || columns[0]?.id || ''
       const list = map.get(colId)
       if (list) list.push(card)
     }
     return map
-  }, [cardsState.value, columns, cardColumnMap])
+  }, [cards, columns, cardColumnMap])
 
   // ── Sidecar handlers ──
   const handleMoveServer = useParameterizedEventHandler((args: any) => {
     if (onCardMove) onCardMove(args.cardId, args.fromColumnId, args.toColumnId, args.toIndex)
     if (onChange) {
-      const next = reorderCards(cardsState.value, cardColumnMap, args.fromColumnId, args.toColumnId, args.cardId, args.toIndex)
-      cardsState.value = next as KanbanCard[]
+      const next = reorderCards(cards, cardColumnMap, args.fromColumnId, args.toColumnId, args.cardId, args.toIndex)
       onChange(next as KanbanCard[])
     }
   }, [!!onCardMove, !!onChange])
@@ -146,8 +139,7 @@ function KanbanBoardBody(props: KanbanBodyProps): WriterNode {
   const handleEditServer = useEventHandler((args: any) => {
     if (onCardEdit) onCardEdit(args.cardId, args.patch)
     if (onChange) {
-      const next = cardsState.value.map(c => c.id === args.cardId ? { ...c, ...args.patch } : c)
-      cardsState.value = next
+      const next = cards.map(c => c.id === args.cardId ? { ...c, ...args.patch } : c)
       onChange(next)
     }
   }, [!!onCardEdit, !!onChange])
@@ -155,21 +147,13 @@ function KanbanBoardBody(props: KanbanBodyProps): WriterNode {
 
   const handleDeleteServer = useEventHandler((args: any) => {
     if (onCardDelete) onCardDelete(args.cardId)
-    if (onChange) {
-      const next = cardsState.value.filter(c => c.id !== args.cardId)
-      cardsState.value = next
-      onChange(next)
-    }
+    if (onChange) onChange(cards.filter(c => c.id !== args.cardId))
   }, [!!onCardDelete, !!onChange])
   const handleDeleteId = (handleDeleteServer as any).__sidecarId as string | undefined
 
   const handleAddServer = useParameterizedEventHandler((args: any) => {
     if (onCardAdd) onCardAdd(args.columnId, args.card)
-    if (onChange) {
-      const next = [...cardsState.value, args.card]
-      cardsState.value = next
-      onChange(next)
-    }
+    if (onChange) onChange([...cards, args.card])
   }, [!!onCardAdd, !!onChange])
   const handleAddId = (handleAddServer as any).__sidecarId as string | undefined
 

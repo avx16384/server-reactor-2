@@ -9,7 +9,6 @@
 import {
   useIsland,
   useParameterizedEventHandler,
-  useValue,
   type WriterNode,
 } from 'server-reactor'
 import { useClientFunction } from 'server-reactor-mix-html-streaming'
@@ -68,12 +67,7 @@ function ColorPickerBody(props: ColorPickerBodyProps): WriterNode {
     .stdui-stream-cp-preset:hover{transform:scale(1.15)}
   `, { global: true })
 
-  // Self-controlled color state — keeps the committed hex across island partial
-  // re-renders (which otherwise reset to the props captured at page render).
-  const colorState = useValue(() => value)
-
   const handleChangeServer = useParameterizedEventHandler((args: any) => {
-    if (typeof args?.hex === 'string') colorState.value = args.hex
     if (onChange) onChange(args.hex)
   }, [!!onChange])
   const handleChangeId = (handleChangeServer as any).__sidecarId as string | undefined
@@ -178,7 +172,7 @@ function ColorPickerBody(props: ColorPickerBodyProps): WriterNode {
   }, { rootId, handlerId: handleChangeId || '', partialPath })
 
   // Compute initial RGB for slider positions.
-  const m = /^#?([0-9a-f]{6})$/i.exec(colorState.value.trim())
+  const m = /^#?([0-9a-f]{6})$/i.exec(value.trim())
   const n = m ? parseInt(m[1], 16) : 0x0ea5e9
   const r = (n >> 16) & 255
   const g = (n >> 8) & 255
@@ -190,31 +184,31 @@ function ColorPickerBody(props: ColorPickerBodyProps): WriterNode {
       <div
         class={classes['stdui-stream-cp-swatch']}
         data-cp-current=""
-        data-value={colorState.value}
-        style={{ background: colorState.value }}
+        data-value={value}
+        style={{ background: value }}
       />
       {rgb ? (
         <div class={classes['stdui-stream-cp-row']}>
           <span class={classes['stdui-stream-cp-label']} style="color:#ef4444">R</span>
-          <input type="range" min="0" max="255" value={r} class={classes['stdui-stream-cp-slider']} onInput={handleR} />
+          <input type="range" min="0" max="255" value={r} class={classes['stdui-stream-cp-slider']} oninput={handleR} />
         </div>
       ) : null}
       {rgb ? (
         <div class={classes['stdui-stream-cp-row']}>
           <span class={classes['stdui-stream-cp-label']} style="color:#22c55e">G</span>
-          <input type="range" min="0" max="255" value={g} class={classes['stdui-stream-cp-slider']} onInput={handleG} />
+          <input type="range" min="0" max="255" value={g} class={classes['stdui-stream-cp-slider']} oninput={handleG} />
         </div>
       ) : null}
       {rgb ? (
         <div class={classes['stdui-stream-cp-row']}>
           <span class={classes['stdui-stream-cp-label']} style="color:#3b82f6">B</span>
-          <input type="range" min="0" max="255" value={b} class={classes['stdui-stream-cp-slider']} onInput={handleB} />
+          <input type="range" min="0" max="255" value={b} class={classes['stdui-stream-cp-slider']} oninput={handleB} />
         </div>
       ) : null}
       {hex ? (
         <div class={classes['stdui-stream-cp-row']}>
           <span class={classes['stdui-stream-cp-label']}>HEX</span>
-          <input type="text" class={classes['stdui-stream-cp-hex']} data-cp-hex="" value={colorState.value} spellcheck="false" onChange={handleHexInput} onInput={handleHexInput} />
+          <input type="text" class={classes['stdui-stream-cp-hex']} data-cp-hex="" value={value} spellcheck="false" onchange={handleHexInput} oninput={handleHexInput} />
         </div>
       ) : null}
       {presets ? (
@@ -226,7 +220,7 @@ function ColorPickerBody(props: ColorPickerBodyProps): WriterNode {
               style={{ background: c }}
               data-hex={c}
               title={c}
-              onClick={handlePreset}
+              onclick={handlePreset}
             />
           ))}
         </div>

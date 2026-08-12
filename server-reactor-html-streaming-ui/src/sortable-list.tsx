@@ -14,7 +14,6 @@ import {
   useEventHandler,
   useIsland,
   useMemo,
-  useValue,
   type WriterNode,
 } from 'server-reactor'
 import { useClientFunction } from 'server-reactor-mix-html-streaming'
@@ -70,30 +69,25 @@ function SortableListBody(props: SortableListBodyProps): WriterNode {
     .stdui-stream-sortable.disabled .stdui-stream-sortable-handle{cursor:default}
   `, { global: true })
 
-  // Self-controlled item order so the island partial re-render keeps the latest
-  // arrangement instead of resetting to the props captured at page render.
-  const itemsState = useValue(() => items)
-
-  const orderedItems = useMemo(() => itemsState.value, [itemsState.value])
+  const orderedItems = useMemo(() => items, [items])
 
   const handleReorderServer = useEventHandler((args: any) => {
     const orderedIds: string[] = args.orderedIds || []
     if (onReorder) onReorder(orderedIds)
     if (onChange) {
-      const map = new Map(itemsState.value.map(item => [item.id, item]))
+      const map = new Map(items.map(item => [item.id, item]))
       const next: SortableListItem[] = []
       for (const id of orderedIds) {
         const item = map.get(id)
         if (item) next.push(item)
       }
       // Append any items that weren't in the ordered list (defensive).
-      for (const item of itemsState.value) {
+      for (const item of items) {
         if (!orderedIds.includes(item.id)) next.push(item)
       }
-      itemsState.value = next
       onChange(next)
     }
-  }, [!!onReorder, !!onChange])
+  }, [!!onReorder, !!onChange, items])
   const handleReorderId = (handleReorderServer as any).__sidecarId as string | undefined
 
   const handleDragStart = useClientFunction(function () {

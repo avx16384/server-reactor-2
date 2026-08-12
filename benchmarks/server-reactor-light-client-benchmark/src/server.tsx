@@ -19,6 +19,7 @@ import {
   useRequest,
   useParameterizedEventHandler,
   useIsland,
+  executeWriterAsync,
   type WriterNode,
 } from 'server-reactor'
 import { getClientRuntimeScripts } from 'server-reactor-light-client'
@@ -49,6 +50,13 @@ import {
 } from 'server-reactor-html-stdui'
 import {
   DataGridPage as ComplexDataGridPage,
+  DataGridSelectionMode,
+  DataGridSelectCell,
+  DataGridAddRow,
+  DataGridRemoveRow,
+  DataGridChangeCell,
+  DataGridReorderRows,
+  DataGridReorderCols,
 } from './components/complex-datagrid.js'
 
 // ── Sample data ──────────────────────────────────────────────────────────
@@ -168,8 +176,8 @@ function HomePage(): WriterNode {
           <p>Sorting, filtering, and pagination via auto-generated <code>__rc.patch()</code> calls — only the grid island refreshes.</p>
           <Button href="/datagrid" variant="primary">Open DataGrid</Button>
         </Panel>
-        <Panel title="Complex Grid — Selection & Modes">
-          <p>Hand-written <code>__rc.patch()</code> calls for cell selection and mode switching. Grid state (mode + selected cell) lives in the URL query — the server re-renders only the island.</p>
+        <Panel title="Complex Grid — Selection & Mutations">
+          <p>Hand-written <code>__rc()</code> calls for cell selection, mode switching, and row/column mutations. <code>GridState</code> with <code>useValue</code> mutable state.</p>
           <Button href="/complex-grid" variant="primary">Open Complex Grid</Button>
         </Panel>
         <Panel title="Form — Server-side Submit">
@@ -425,9 +433,9 @@ function ComponentsPage(): WriterNode {
         <div style="margin-top:1rem">
           <DescriptionList
             items={[
-              { term: 'Framework', description: <span>server-reactor-html-stdui</span> },
-              { term: 'Refresh mode', description: <span>partial island via __rc.patch()</span> },
-              { term: 'License', description: <span>MIT</span> },
+              { term: 'Framework', description: 'server-reactor-html-stdui' },
+              { term: 'Refresh mode', description: 'partial island via __rc.patch()' },
+              { term: 'License', description: 'MIT' },
             ]}
           />
         </div>
@@ -487,6 +495,16 @@ function App(): WriterNode {
   if (path === '/') return <HomePage />
   if (path === '/datagrid') return <DataGridPage />
   if (path === '/complex-grid') return <ComplexDataGridPage centerId={CENTER_ID} />
+  // Complex DataGrid mutation routes — the HTTP server intercepts /__rc/<name>
+  // POSTs before handleRequest and dispatches them here with args mapped to
+  // query params so the mutation components can read them via useRequest().
+  if (path === '/__rc/mode') return <DataGridSelectionMode />
+  if (path === '/__rc/sel') return <DataGridSelectCell />
+  if (path === '/__rc/addRow') return <DataGridAddRow />
+  if (path === '/__rc/removeRow') return <DataGridRemoveRow />
+  if (path === '/__rc/changeCell') return <DataGridChangeCell />
+  if (path === '/__rc/reorderRows') return <DataGridReorderRows />
+  if (path === '/__rc/reorderCols') return <DataGridReorderCols />
   if (path === '/form') return <FormPage />
   if (path === '/tabs') return <TabsPage />
   if (path === '/counter') return <CounterPage />
@@ -517,6 +535,29 @@ center.registerInterceptor(['request:http'], (event: any) => {
 
 center.register(['request:http'], App)
 
+// ── Complex DataGrid __rc() handler mapping ───────────────────────────────
+//
+// The complex DataGrid emits hand-written __rc() calls (e.g.
+// __rc('sel',[row,col]) or __rc('mode','cell')). The light-client runtime
+// POSTs these to /__rc/<name> with the args as the JSON body. handleRequest
+// would look them up in the sidecar registry and 404 (these are custom
+// names, not auto-generated h_N ids), so we intercept them here, map the
+// positional args to query params, and dispatch through the center where App
+// routes to the matching mutation component.
+
+const COMPLEX_GRID_RC_HANDLERS: Record<string, (args: any) => Record<string, string>> = {
+  mode: (args) => ({ mode: typeof args === 'string' ? args : String(Array.isArray(args) ? args[0] : 'cell') }),
+  sel: (args) => {
+    const a = Array.isArray(args) ? args : [args]
+    return { row: String(a[0] ?? 0), col: String(a[1] ?? 0) }
+  },
+  addRow: () => ({}),
+  removeRow: () => ({}),
+  changeCell: (args) => ({ idx: String(Array.isArray(args) ? args[0] : args) }),
+  reorderRows: (args) => ({ idx: String(Array.isArray(args) ? args[0] : args) }),
+  reorderCols: (args) => ({ idx: String(Array.isArray(args) ? args[0] : args) }),
+}
+
 // ── HTTP server ───────────────────────────────────────────────────────────
 
 const PORT = Number(process.env.PORT) || 4183
@@ -546,6 +587,37 @@ const server = createServer(async (req, res) => {
 
     const event = buildRequestEvent(method, url, body, headers)
     const requestData = event.data
+
+    // Complex DataGrid __rc() calls — intercept before handleRequest (which
+    // would try the sidecar registry and 404 on custom handler names like
+    // 'sel' or 'mode'). Map positional args to query params and dispatch.
+    const rcName = requestData.path.startsWith('/__rc/') ? requestData.path.slice('/__rc/'.length) : null
+    if (method === 'POST' && rcName && rcName in COMPLEX_GRID_RC_HANDLERS) {
+      const queryPatch = COMPLEX_GRID_RC_HANDLERS[rcName](body)
+      requestData.query = { ...(requestData.query || {}), ...queryPatch }
+      try {
+        const dispatchResult = center.dispatch(event)
+        const writers = dispatchResult instanceof Promise ? await dispatchResult : dispatchResult
+        const writer = writers.find(Boolean)
+        if (writer) {
+          const result = await executeWriterAsync(writer, { request: requestData })
+          if (result.json !== undefined) {
+            res.writeHead(200, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify(result.json))
+            return
+          }
+          res.writeHead(200, { 'Content-Type': 'text/html' })
+          res.end(result.html)
+          return
+        }
+      } catch (err) {
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'application/json' })
+          res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }))
+        }
+        return
+      }
+    }
 
     // handleRequest manages __rc() sidecar callbacks, island/partial refresh,
     // and normal reactor dispatch (which runs the interceptor + App).

@@ -24,7 +24,7 @@
     "better-sqlite3": "^11.0.0"
   },
   "devDependencies": {
-    "server-reactor": "workspace:*",
+    "server-reactor": "^0.16.0",
     "server-reactor-db-stdlib": "workspace:*",
     "@types/better-sqlite3": "^7.6.0",
     "typescript": "^5.8.0",

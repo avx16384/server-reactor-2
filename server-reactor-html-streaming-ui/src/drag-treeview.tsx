@@ -9,7 +9,6 @@
 import {
   useIsland,
   useParameterizedEventHandler,
-  useValue,
   type WriterNode,
 } from 'server-reactor'
 import { useClientFunction } from 'server-reactor-mix-html-streaming'
@@ -77,20 +76,10 @@ function DragTreeBody(props: DragTreeBodyProps): WriterNode {
     .stdui-stream-tree-children{margin-left:.85rem;border-left:1px solid #e2e8f0;padding-left:.3rem}
   `, { global: true })
 
-  // Shared DOM id prefix: used both by rendered nodes (id=prefix+nodeId) and
-  // by the client-side toggle handler (document.getElementById(prefix+nodeId)).
-  // Declared once so the handler deps and the rendered nodes always agree.
-  const prefix = `stdui-stream-tree-${Math.random().toString(36).slice(2, 8)}-`
-
-  // Self-controlled node state so the island partial re-render keeps the latest
-  // tree instead of resetting to the props captured at page render.
-  const nodesState = useValue(() => nodes)
-
   const handleMoveServer = useParameterizedEventHandler((args: any) => {
     if (onMove) onMove(args.nodeId, args.newParentId, args.newIndex)
     if (onChange) {
-      const next = moveNode(nodesState.value, args.nodeId, args.newParentId, args.newIndex)
-      nodesState.value = next
+      const next = moveNode(nodes, args.nodeId, args.newParentId, args.newIndex)
       onChange(next)
     }
   }, [!!onMove, !!onChange])
@@ -102,17 +91,13 @@ function DragTreeBody(props: DragTreeBodyProps): WriterNode {
     const nodeId = btn.dataset.nodeId || ''
     const node = document.getElementById(__deps.prefix + nodeId)
     if (!node) return
-    // Children are rendered as the node's following sibling, not a child:
-    // <span><div id=prefix+id …>…</div><div data-children>…</div></span>
-    const children = node.nextElementSibling && node.nextElementSibling.hasAttribute('data-children')
-      ? node.nextElementSibling
-      : node.querySelector(':scope > [data-children]')
+    const children = node.querySelector(':scope > [data-children]')
     if (children) {
       const hidden = (children as HTMLElement).style.display === 'none'
       ;(children as HTMLElement).style.display = hidden ? '' : 'none'
       btn.textContent = hidden ? '▾' : '▸'
     }
-  }, { prefix })
+  }, { prefix: `stdui-stream-tree-${Math.random().toString(36).slice(2, 8)}-` })
 
   const handleDragStart = useClientFunction(function () {
     const evt = event as DragEvent
@@ -155,12 +140,8 @@ function DragTreeBody(props: DragTreeBodyProps): WriterNode {
     // otherwise reorder as sibling.
     const asChild = __deps.nesting === true
     const newParentId = asChild ? targetId : (target.dataset.parentId || null)
-    // Children container is the node's following sibling (see handleToggle).
-    const childContainer = target.nextElementSibling && target.nextElementSibling.hasAttribute('data-children')
-      ? target.nextElementSibling
-      : target.querySelector(':scope > [data-children]')
     const container = asChild
-      ? childContainer
+      ? target.querySelector(':scope > [data-children]')
       : target.parentElement && target.parentElement.parentElement
         ? target.parentElement.parentElement.querySelector(':scope > [data-children]')
         : null
@@ -179,7 +160,8 @@ function DragTreeBody(props: DragTreeBodyProps): WriterNode {
     __rc(__deps.handlerId, { nodeId: draggedId, newParentId, newIndex }, __deps.partialPath)
   }, { handlerId: handleMoveId || '', partialPath, nesting: !!nesting })
 
-  const flat = flattenTree(nodesState.value)
+  const flat = flattenTree(nodes)
+  const prefix = `stdui-stream-tree-${Math.random().toString(36).slice(2, 8)}-`
 
   const renderNode = (node: DragTreeNode, depth: number, parentId: string | null): WriterNode => {
     const hasChildren = !!node.children && node.children.length > 0
@@ -191,14 +173,14 @@ function DragTreeBody(props: DragTreeBodyProps): WriterNode {
         data-parent-id={parentId || ''}
         draggable={node.locked ? undefined : 'true'}
         style={`padding-left:${depth * 14 + 6}px`}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
+        ondragstart={handleDragStart}
+        ondragend={handleDragEnd}
+        ondragover={handleDragOver}
+        ondragleave={handleDragLeave}
+        ondrop={handleDrop}
       >
         {hasChildren ? (
-          <button type="button" class={classes['stdui-stream-tree-twisty']} data-node-id={node.id} onClick={handleToggle}>▾</button>
+          <button type="button" class={classes['stdui-stream-tree-twisty']} data-node-id={node.id} onclick={handleToggle}>▾</button>
         ) : (
           <span class={classes['stdui-stream-tree-twisty']} />
         )}
@@ -223,7 +205,7 @@ function DragTreeBody(props: DragTreeBodyProps): WriterNode {
   return (
     <div class={`stdui-stream-tree ${className || ''}`}>
       {style}
-      {nodesState.value.map(node => (
+      {nodes.map(node => (
         <span>
           {renderNode(node, 0, null)}
           {node.children && node.children.length > 0 ? renderChildren(node, 1, node.id) : null}

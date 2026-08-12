@@ -1203,8 +1203,6 @@ const SERVER_EVENT_NAMES = [
   'onFocus', 'onBlur', 'onKeyDown', 'onKeyUp', 'onKeyPress',
   'onMouseDown', 'onMouseUp', 'onMouseOver', 'onMouseOut',
   'onTouchStart', 'onTouchEnd', 'onScroll',
-  'onDragStart', 'onDragEnd', 'onDragOver', 'onDragLeave', 'onDrop',
-  'onPaste',
 ] as const
 
 const EVENT_TO_DOM: Record<string, string> = {
@@ -1225,22 +1223,6 @@ const EVENT_TO_DOM: Record<string, string> = {
   onTouchStart: 'ontouchstart',
   onTouchEnd: 'ontouchend',
   onScroll: 'onscroll',
-  onDragStart: 'ondragstart',
-  onDragEnd: 'ondragend',
-  onDragOver: 'ondragover',
-  onDragLeave: 'ondragleave',
-  onDrop: 'ondrop',
-  onPaste: 'onpaste',
-}
-
-/**
- * Reverse lookup: lowercase DOM event attribute (onclick/oninput/ondragstart)
- * → canonical camelCase key (onClick/onInput/onDragStart). Lets authors write
- * either authoring style; both are normalized to one code path below.
- */
-const DOM_TO_CAMEL: Record<string, string> = {}
-for (const [camel, dom] of Object.entries(EVENT_TO_DOM)) {
-  DOM_TO_CAMEL[dom] = camel
 }
 
 /**
@@ -1264,10 +1246,7 @@ export function extractEventHandlers(
 
     // Check if this is an event handler prop (on*)
     if (key.charCodeAt(0) === 111 && key.charCodeAt(1) === 110) {
-      // Normalize lowercase DOM-style names (onclick/oninput/ondragstart) to
-      // their canonical camelCase key so one code path handles both styles.
-      const canonicalKey = EVENT_TO_DOM[key] ? key : (DOM_TO_CAMEL[key] || key)
-      const domEvent = EVENT_TO_DOM[canonicalKey]
+      const domEvent = EVENT_TO_DOM[key]
       if (domEvent) {
         // ClientFunction → runs in browser, generates onclick="cf_0()"
         if (value && typeof value === 'object' && (value as any).__clientFn === true) {
@@ -1291,14 +1270,14 @@ export function extractEventHandlers(
           // Generate inline JS: __rc('h_0', event_data) or __rc('h_0', event_data, partialUrl)
           const sidecarArgAttr = (value as any).__sidecarArgAttr as string | undefined
           const sidecarArgExprOverride = (value as any).__sidecarArgExpr as string | undefined
-          const needsValue = !!sidecarArgAttr || !!sidecarArgExprOverride || canonicalKey === 'onChange' || canonicalKey === 'onInput' || canonicalKey === 'onSubmit'
+          const needsValue = !!sidecarArgAttr || !!sidecarArgExprOverride || key === 'onChange' || key === 'onInput' || key === 'onSubmit'
           const valueExpr = `((this&&this.type==='checkbox')?this.checked:this.value)`
           const submitExpr = `(function(f){var o={};new FormData(f).forEach(function(v,k){if(o[k]!==undefined)o[k]=Array.isArray(o[k])?o[k].concat([v]):[o[k],v];else o[k]=v});return o})(this)`
           const sidecarArgExpr = sidecarArgExprOverride || (sidecarArgAttr
             ? `(function(e){try{return JSON.parse(e.getAttribute('${sidecarArgAttr}')||'null')}catch(_){return null}})(this)`
             : undefined)
-          const argExpr = sidecarArgExpr || (canonicalKey === 'onSubmit' ? submitExpr : valueExpr)
-          const prefix = canonicalKey === 'onSubmit' ? `event&&event.preventDefault();` : ''
+          const argExpr = sidecarArgExpr || (key === 'onSubmit' ? submitExpr : valueExpr)
+          const prefix = key === 'onSubmit' ? `event&&event.preventDefault();` : ''
           const channelArg = channel ? `,'${channel}'` : ''
           if (partialUrl) {
             newAttrs[domEvent] = needsValue

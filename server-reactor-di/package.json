@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "di-system": "workspace:*",
-    "server-reactor": "workspace:*",
+    "server-reactor": "^0.16.0",
     "typescript": "^5.8.0",
     "vitest": "^3.2.0"
   },

@@ -17,7 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "server-reactor": "workspace:*"
+    "server-reactor": "^0.16.0"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

@@ -10,7 +10,6 @@
 import {
   useIsland,
   useParameterizedEventHandler,
-  useValue,
   type WriterNode,
 } from 'server-reactor'
 import { useClientFunction } from 'server-reactor-mix-html-streaming'
@@ -79,12 +78,7 @@ function RichTextBody(props: RichTextBodyProps): WriterNode {
 
   const { classes, style } = useCSS(EDITOR_CSS, { global: true })
 
-  // Self-controlled HTML state so the island partial re-render keeps the latest
-  // editor content instead of resetting to the props captured at page render.
-  const htmlState = useValue(() => value)
-
   const handleChangeServer = useParameterizedEventHandler((args: any) => {
-    if (typeof args?.html === 'string') htmlState.value = args.html
     if (onChange) onChange(args.html)
   }, [!!onChange])
   const handleChangeId = (handleChangeServer as any).__sidecarId as string | undefined
@@ -126,7 +120,7 @@ function RichTextBody(props: RichTextBodyProps): WriterNode {
               class={classes['stdui-stream-rt-btn']}
               data-cmd={c.cmd}
               title={c.title}
-              onClick={handleCommand}
+              onclick={handleCommand}
             >{c.label}</button>
           ))}
         </div>
@@ -136,9 +130,9 @@ function RichTextBody(props: RichTextBodyProps): WriterNode {
         class={classes['stdui-stream-rt-content']}
         contenteditable="true"
         data-placeholder={placeholder}
-        dangerouslySetInnerHTML={{ __html: htmlState.value }}
-        onInput={handleChange}
-        onBlur={handleChange}
+        dangerouslySetInnerHTML={{ __html: value }}
+        oninput={handleChange}
+        onblur={handleChange}
       />
     </div>
   )
@@ -174,12 +168,7 @@ function MarkdownBody(props: MarkdownBodyProps): WriterNode {
 
   const { classes, style } = useCSS(EDITOR_CSS, { global: true })
 
-  // Self-controlled markdown state — same rationale as RichTextBody: the island
-  // partial re-render must reflect the latest committed markdown.
-  const mdState = useValue(() => value)
-
   const handleChangeServer = useParameterizedEventHandler((args: any) => {
-    if (typeof args?.markdown === 'string') mdState.value = args.markdown
     if (onChange) onChange(args.markdown)
   }, [!!onChange])
   const handleChangeId = (handleChangeServer as any).__sidecarId as string | undefined
@@ -248,12 +237,12 @@ function MarkdownBody(props: MarkdownBodyProps): WriterNode {
           class={classes['stdui-stream-md-textarea']}
           placeholder={placeholder}
           spellcheck="false"
-          onInput={handleInput}
-        >{mdState.value}</textarea>
+          oninput={handleInput}
+        >{value}</textarea>
       </div>
       <div class={classes['stdui-stream-md-pane']}>
         <div class={classes['stdui-stream-md-label']}>Preview</div>
-        <div id={previewId} class={classes['stdui-stream-md-preview']} dangerouslySetInnerHTML={{ __html: renderMarkdown(mdState.value) }} />
+        <div id={previewId} class={classes['stdui-stream-md-preview']} dangerouslySetInnerHTML={{ __html: renderMarkdown(value) }} />
       </div>
     </div>
   )

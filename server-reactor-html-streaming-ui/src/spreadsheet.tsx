@@ -17,7 +17,6 @@ import {
   useEventHandler,
   useIsland,
   useMemo,
-  useValue,
   type WriterNode,
 } from 'server-reactor'
 import { useClientFunction } from 'server-reactor-mix-html-streaming'
@@ -89,28 +88,18 @@ function SpreadsheetBody(props: SpreadsheetBodyProps): WriterNode {
     .stdui-stream-sheet-toolbar code{background:#fff;border:1px solid #cbd5e1;border-radius:3px;padding:0 .3rem;font-family:inherit;font-size:.65rem;color:#7c3aed}
   `, { global: true })
 
-  // Self-controlled cell data: committed cells (via __rc) are kept in this box
-  // so the island partial re-render reflects edits instead of resetting to the
-  // props captured at page render.
-  const dataState = useValue(() => data)
-
-  // Compute initial cell values + formulas from dataState, falling back to a
+  // Compute initial cell values + formulas from props.data, falling back to a
   // small built-in preset so callers can render a useful spreadsheet with no
   // data prop at all.
   const initialData = useMemo(() => {
     const merged: Record<string, SpreadsheetCellValue> = { ...DEFAULT_PRESETS }
-    if (dataState.value) {
-      for (const [k, v] of Object.entries(dataState.value)) merged[k] = v
+    if (data) {
+      for (const [k, v] of Object.entries(data)) merged[k] = v
     }
     return merged
-  }, [dataState.value])
+  }, [data])
 
   const handleCellChangeServer = useEventHandler((args: any) => {
-    if (args?.ref && args.value !== undefined) {
-      const merged = { ...(dataState.value || {}) }
-      merged[args.ref] = args.value
-      dataState.value = merged
-    }
     if (onCellChange) onCellChange(args.ref, args.value)
   }, [!!onCellChange])
   const handleCellChangeId = (handleCellChangeServer as any).__sidecarId as string | undefined

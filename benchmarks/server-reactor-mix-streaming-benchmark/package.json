@@ -11,12 +11,12 @@
   },
   "dependencies": {
     "echarts": "^6.0.0",
-    "server-reactor": "workspace:*",
+    "server-reactor": "^0.16.0",
     "server-reactor-light-client": "workspace:*",
-    "server-reactor-stdlib": "workspace:*",
+    "server-reactor-stdlib": "^0.9.0",
     "server-reactor-html-stdui": "workspace:*",
     "server-reactor-html-streaming-ui": "workspace:*",
-    "server-reactor-channel-ws": "workspace:*",
+    "server-reactor-channel-ws": "^0.3.0",
     "server-reactor-mix-html-streaming": "workspace:*",
     "ws": "^8.18.0"
   },

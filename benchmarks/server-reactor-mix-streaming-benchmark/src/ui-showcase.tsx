@@ -62,34 +62,6 @@ function UiShowcaseBody(_props: UiShowcaseBodyProps): WriterNode {
     console.log('kanban move', args)
   })
 
-  // ── Stateful demo values ──
-  // Components commit through the sidecar __rc() protocol; onChange must write
-  // back into a useValue so the partial re-render reflects the new state
-  // instead of resetting the island to its initial server-side value.
-  const color = useValue('#0ea5e9')
-  const markdown = useValue('# Heavy UI\n\n- KanbanBoard\n- Spreadsheet\n- Charts\n\n```ts\nuseClientFunction(fn)\n```')
-  const treeNodes = useValue(() => [
-    { id: 'n1', label: 'packages', icon: '📦', expanded: true, children: [
-      { id: 'n2', label: 'server-reactor', icon: '⚙', meta: 'core' },
-      { id: 'n3', label: 'html-streaming-ui', icon: '🎨', meta: 'heavy' },
-    ]},
-    { id: 'n4', label: 'benchmarks', icon: '📊', children: [
-      { id: 'n5', label: 'mix-streaming', icon: '🚀' },
-    ]},
-  ])
-  const spreadsheetRows = useValue(() => [
-    { id: 'r1', values: ['Region', 'Q1', 'Q2', 'Q3'] },
-    { id: 'r2', values: ['East', 120, 135, 142] },
-    { id: 'r3', values: ['West', 98, 110, 121] },
-    { id: 'r4', values: ['Total', '=SUM(B2:B3)', '=SUM(C2:C3)', '=SUM(D2:D3)'] },
-  ])
-  const dashboardWidgets = useValue(() => [
-    { id: 'w1', title: 'Requests / s', content: <strong style="font-size:1.6rem;color:#0ea5e9">24.9K</strong>, size: 'small', color: '#0ea5e9' },
-    { id: 'w2', title: 'Latency p99', content: <strong style="font-size:1.6rem;color:#f59e0b">38ms</strong>, size: 'small', color: '#f59e0b' },
-    { id: 'w3', title: 'Kanban snapshot', content: <p style="font-size:.8rem;color:#475569">3 columns · 4 cards — drag the header to reorder widgets.</p>, size: 'medium', color: '#22c55e' },
-    { id: 'w4', title: 'Chart mini', content: <PieChart slices={[{ label: 'A', value: 50 }, { label: 'B', value: 30 }, { label: 'C', value: 20 }]} height={140} legend={false} labels={false} />, size: 'medium', color: '#8b5cf6' },
-  ])
-
   // ── Sortable list items ──
   const sortItems = useValue(() => [
     { id: 's1', label: 'Core runtime', meta: 'server-reactor' },
@@ -129,7 +101,6 @@ function UiShowcaseBody(_props: UiShowcaseBodyProps): WriterNode {
                 ]}
                 cards={kanbanCards.value}
                 onCardMove={handleCardMove}
-                onChange={(cards) => { kanbanCards.value = cards }}
                 queryKey="demo_kanban"
               />
               <p class="sc-hint">Drag cards between columns — fully client-side; the final move round-trips via __rc().</p>
@@ -143,7 +114,7 @@ function UiShowcaseBody(_props: UiShowcaseBodyProps): WriterNode {
 
             <section class="sc-panel">
               <h2>ColorPicker — HSV/RGB/hex</h2>
-              <ColorPicker value={color.value} onChange={(hex) => { color.value = hex }} queryKey="demo_color" />
+              <ColorPicker value="#0ea5e9" onChange={(hex) => console.log('color', hex)} queryKey="demo_color" />
               <p class="sc-hint">Sliders + presets commit live to the server.</p>
             </section>
 
@@ -215,13 +186,13 @@ function UiShowcaseBody(_props: UiShowcaseBodyProps): WriterNode {
             <section class="sc-panel">
               <h2>Spreadsheet</h2>
               <Spreadsheet
-                data={{
-                  A1: 'Region', B1: 'Q1', C1: 'Q2', D1: 'Q3',
-                  A2: 'East', B2: 120, C2: 135, D2: 142,
-                  A3: 'West', B3: 98, C3: 110, D3: 121,
-                  A4: 'Total', B4: '=SUM(B2:B3)', C4: '=SUM(C2:C3)', D4: '=SUM(D2:D3)',
-                }}
-                onCellChange={(ref, value) => console.log('sheet', ref, value)}
+                rows={[
+                  { id: 'r1', values: ['Region', 'Q1', 'Q2', 'Q3'] },
+                  { id: 'r2', values: ['East', 120, 135, 142] },
+                  { id: 'r3', values: ['West', 98, 110, 121] },
+                  { id: 'r4', values: ['Total', '=SUM(B2:B3)', '=SUM(C2:C3)', '=SUM(D2:D3)'] },
+                ]}
+                onChange={(rows) => console.log('sheet', rows.length)}
                 queryKey="demo_sheet"
               />
               <p class="sc-hint">Inline cell editing with formula support (=SUM/AVG/MIN/MAX).</p>
@@ -230,8 +201,13 @@ function UiShowcaseBody(_props: UiShowcaseBodyProps): WriterNode {
             <section class="sc-panel sc-wide">
               <h2>Dashboard — draggable & resizable widgets</h2>
               <Dashboard
-                widgets={dashboardWidgets.value}
-                onChange={(w) => { dashboardWidgets.value = w }}
+                widgets={[
+                  { id: 'w1', title: 'Requests / s', content: <strong style="font-size:1.6rem;color:#0ea5e9">24.9K</strong>, size: 'small', color: '#0ea5e9' },
+                  { id: 'w2', title: 'Latency p99', content: <strong style="font-size:1.6rem;color:#f59e0b">38ms</strong>, size: 'small', color: '#f59e0b' },
+                  { id: 'w3', title: 'Kanban snapshot', content: <p style="font-size:.8rem;color:#475569">3 columns · 4 cards — drag the header to reorder widgets.</p>, size: 'medium', color: '#22c55e' },
+                  { id: 'w4', title: 'Chart mini', content: <PieChart slices={[{ label: 'A', value: 50 }, { label: 'B', value: 30 }, { label: 'C', value: 20 }]} height={140} legend={false} labels={false} />, size: 'medium', color: '#8b5cf6' },
+                ]}
+                onChange={(w) => console.log('dash', w.length)}
                 queryKey="demo_dash"
               />
             </section>

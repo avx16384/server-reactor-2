@@ -10,7 +10,6 @@
 import {
   useIsland,
   useParameterizedEventHandler,
-  useValue,
   type WriterNode,
 } from 'server-reactor'
 import { useClientFunction } from 'server-reactor-mix-html-streaming'
@@ -74,21 +73,16 @@ function DashboardBody(props: DashboardBodyProps): WriterNode {
     .stdui-stream-dash-widget-body{padding:.75rem;overflow:auto;flex:1}
   `, { global: true })
 
-  // Self-controlled widget state so the island partial re-render keeps the
-  // latest order/size instead of resetting to the props captured at page render.
-  const widgetsState = useValue(() => widgets)
-
   const handleReorderServer = useParameterizedEventHandler((args: any) => {
     if (onReorder) onReorder(args.orderedIds)
     if (onChange) {
       const order = (args.orderedIds as string[]) || []
       const next = order
-        .map(id => widgetsState.value.find(w => w.id === id))
+        .map(id => widgets.find(w => w.id === id))
         .filter(Boolean) as DashboardWidget[]
-      for (const w of widgetsState.value) {
+      for (const w of widgets) {
         if (!next.some(x => x.id === w.id)) next.push(w)
       }
-      widgetsState.value = next
       onChange(next)
     }
   }, [!!onReorder, !!onChange])
@@ -97,9 +91,7 @@ function DashboardBody(props: DashboardBodyProps): WriterNode {
   const handleResizeServer = useParameterizedEventHandler((args: any) => {
     if (onResize) onResize(args.widgetId, args.size)
     if (onChange) {
-      const next = widgetsState.value.map(w => w.id === args.widgetId ? { ...w, size: args.size } : w)
-      widgetsState.value = next
-      onChange(next)
+      onChange(widgets.map(w => w.id === args.widgetId ? { ...w, size: args.size } : w))
     }
   }, [!!onResize, !!onChange])
   const handleResizeId = (handleResizeServer as any).__sidecarId as string | undefined
@@ -117,13 +109,6 @@ function DashboardBody(props: DashboardBodyProps): WriterNode {
   const handleDragEnd = useClientFunction(function () {
     const widget = (event as DragEvent).currentTarget as HTMLElement
     if (widget) widget.classList.remove('dragging')
-  }, {})
-
-  const handleDragOver = useClientFunction(function () {
-    const evt = event as DragEvent
-    if (!evt) return
-    evt.preventDefault()
-    if (evt.dataTransfer) evt.dataTransfer.dropEffect = 'move'
   }, {})
 
   const handleDrop = useClientFunction(function () {
@@ -153,7 +138,7 @@ function DashboardBody(props: DashboardBodyProps): WriterNode {
     __rc(__deps.handlerId, { widgetId, size }, __deps.partialPath)
   }, { handlerId: handleResizeId || '', partialPath })
 
-  const ordered = widgetsState.value
+  const ordered = widgets
   return (
     <div
       class={`stdui-stream-dash ${className || ''}`}
@@ -169,10 +154,10 @@ function DashboardBody(props: DashboardBodyProps): WriterNode {
             data-widget-id={widget.id}
             draggable="true"
             style={`grid-column:span ${Math.min(span, columns)}`}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
+            ondragstart={handleDragStart}
+            ondragend={handleDragEnd}
+            ondrop={handleDrop}
+            ondragover={(evt: any) => { evt.preventDefault() }}
           >
             <div class={classes['stdui-stream-dash-widget-header']}>
               <span class={classes['stdui-stream-dash-widget-title']}>
@@ -181,9 +166,9 @@ function DashboardBody(props: DashboardBodyProps): WriterNode {
               </span>
               {resizable ? (
                 <span class={classes['stdui-stream-dash-widget-actions']}>
-                  <button type="button" class={classes['stdui-stream-dash-size-btn']} data-widget-id={widget.id} data-size="small" onClick={handleResize}>S</button>
-                  <button type="button" class={classes['stdui-stream-dash-size-btn']} data-widget-id={widget.id} data-size="medium" onClick={handleResize}>M</button>
-                  <button type="button" class={classes['stdui-stream-dash-size-btn']} data-widget-id={widget.id} data-size="large" onClick={handleResize}>L</button>
+                  <button type="button" class={classes['stdui-stream-dash-size-btn']} data-widget-id={widget.id} data-size="small" onclick={handleResize}>S</button>
+                  <button type="button" class={classes['stdui-stream-dash-size-btn']} data-widget-id={widget.id} data-size="medium" onclick={handleResize}>M</button>
+                  <button type="button" class={classes['stdui-stream-dash-size-btn']} data-widget-id={widget.id} data-size="large" onclick={handleResize}>L</button>
                 </span>
               ) : null}
             </div>

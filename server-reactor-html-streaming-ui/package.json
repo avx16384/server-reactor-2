@@ -17,8 +17,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "server-reactor": "workspace:*",
-    "server-reactor-stdlib": "workspace:*",
+    "server-reactor": "^0.16.0",
+    "server-reactor-stdlib": "^0.9.0",
     "server-reactor-html-stdui": "workspace:*",
     "server-reactor-light-client": "workspace:*",
     "server-reactor-mix-html-streaming": "workspace:*"

@@ -3,21 +3,20 @@
  * Complex DataGrid — light-client benchmark edition.
  *
  * Moved here from the core benchmark (commit 22b7e5b). The complex DataGrid
- * demonstrates query-driven partial refresh with GridState and selection modes
- * (cell/row/column) — all light-client features that don't belong in the core
- * pure-render benchmark.
+ * uses __rc() sidecar calls, useValue mutable state, and GridState with
+ * selection modes (cell/row/column) — all light-client features that don't
+ * belong in the core pure-render benchmark.
  *
- * The __rc.patch() calls are hand-written in the HTML (onclick="__rc.patch({...},
- * '/bench/complex-grid')"). The light-client runtime updates the URL query
- * params and GETs the island; the server re-renders the island fragment with
- * the new query applied.
+ * The __rc() calls are hand-written in the HTML (onclick="__rc('sel',...)").
+ * The light-client runtime POSTs these to /__rc/<name>; the server intercepts
+ * them before handleRequest and dispatches the corresponding mutation component.
  */
 
 import {
-  useRequest, useIsland, $static, memo,
+  useRequest, useValue, useMemo, $static, memo,
   type WriterNode,
 } from 'server-reactor'
-import { HtmlPage, Partial } from 'server-reactor-stdlib'
+import { Json, HtmlPage } from 'server-reactor-stdlib'
 import { getClientRuntimeScripts } from 'server-reactor-light-client'
 import { GRID_COLUMN_LABELS, GridState, type GridRow, type SelectionMode } from '../shared.js'
 
@@ -47,16 +46,14 @@ function GridCell({ row, col, rowIdx, colIdx, grid }: {
   else if (isRowSel) cls = 'sel-row'
   else if (isColSel) cls = 'sel-col-cell'
 
-  // __rc.patch updates the selRow/selCol query params and refreshes the grid
-  // island — the light-client runtime applies the new query to the URL and the
-  // server re-renders this partial with the selection applied.
-  const selectCall = `__rc.patch({selRow:${rowIdx},selCol:${colIdx}}, '/bench/complex-grid')`
+  // __rc('sel',[rowIdx,colIdx]) — pass both indices as a single array arg so
+  // the light-client runtime POSTs them to /__rc/sel as the JSON body.
   if (col === 'status') {
     const badgeCls = row.status === 'active' ? 'badge-active' : row.status === 'inactive' ? 'badge-inactive' : 'badge-suspended'
-    return <td class={cls || undefined} onclick={selectCall}><span class={`badge ${badgeCls}`}>{row.status}</span></td>
+    return <td class={cls || undefined} onclick={`__rc('sel',[${rowIdx},${colIdx}])`}><span class={`badge ${badgeCls}`}>{row.status}</span></td>
   }
-  if (col === 'revenue') return <td class={cls || undefined} onclick={selectCall}>{`$${row.revenue.toFixed(2)}`}</td>
-  return <td class={cls || undefined} onclick={selectCall}>{`${row[col]}`}</td>
+  if (col === 'revenue') return <td class={cls || undefined} onclick={`__rc('sel',[${rowIdx},${colIdx}])`}>{`$${row.revenue.toFixed(2)}`}</td>
+  return <td class={cls || undefined} onclick={`__rc('sel',[${rowIdx},${colIdx}])`}>{`${row[col]}`}</td>
 }
 
 /** Single row — memo'd so reorder only swaps position, not re-renders content */
@@ -71,88 +68,53 @@ export const GridRowComp = memo(({ row, cols, rowIdx, grid }: { row: GridRow; co
 
 // ── Page component ──────────────────────────────────────────────────────
 
-/** Render counter — module-level so it survives island partial re-renders. */
-let complexGridViewCount = 0
-
-/**
- * Complex DataGrid view — selection modes + query-driven state.
- *
- * The grid region is a Partial island (/bench/complex-grid). Mode buttons and
- * cells call __rc.patch({...}, '/bench/complex-grid'): the light-client runtime
- * updates the URL query params and the server re-renders ONLY this island with
- * the new query, so mode switching / cell selection work without a full reload.
- * All grid state (mode + selected cell) is derived from query params.
- *
- * NOTE: the island path must differ from the page path (/complex-grid) — a
- * registered island path is intercepted by the http-adapter to return island
- * HTML, so if it collided with the page route the full page (with the light
- * client runtime scripts) would never be served.
- */
+/** Complex DataGrid view — selection modes + __rc() sidecar calls. */
 export function DataGridPage({ centerId }: { centerId: string }): WriterNode {
+  const req = useRequest()
+  const highlightRow = Number(req.query.highlight) || 0
+
+  // Mutable grid state — useValue enables zero-copy in-place mutation
+  const grid = useValue(() => new GridState())
+
+  // Read selection params from query
+  const selRow = Number(req.query.selRow) || -1
+  const selCol = Number(req.query.selCol) || -1
+  const selMode = (req.query.selMode as SelectionMode) || 'cell'
+  if (selRow >= 0 && selCol >= 0) {
+    grid.value.selectCell(selRow, selCol)
+  }
+  if (grid.value.selectionMode !== selMode) {
+    grid.value.setSelectionMode(selMode)
+  }
+
+  // View counter + timestamp (tiny mutation)
+  grid.value.touch()
+  const lastUpdated = grid.value.lastUpdated
+
+  // Summary computed from current state
+  const summary = useMemo(() => grid.value.getSummary(), [grid.value.viewCount])
+
+  // Direct row mapping — core WriterNode, no intermediate tree needed
+  const rowTree = grid.value.rows.map((row, i) =>
+    <GridRowComp row={row} cols={grid.value.columns} rowIdx={i} grid={grid.value} />
+  )
+
+  // Column headers with selection highlighting
+  const colHeaders = grid.value.columns.map((c, ci) => {
+    const isColSel = grid.value.isColHeaderHighlighted(ci)
+    return <th class={isColSel ? 'sel-col' : undefined} onclick={`__rc('sel',[-1,${ci}])`}>{GRID_COLUMN_LABELS[c]}</th>
+  })
+
   return (
     <HtmlPage title="Complex DataGrid — Employee Dashboard">
       {GridCSS}
       {GridHeader}
-      <ComplexGridIsland />
-      <p class="bench-back"><a href="/">← Back to home</a></p>
-      {getClientRuntimeScripts(centerId, { sidecar: true })}
-    </HtmlPage>
-  )
-}
-
-function ComplexGridIsland(): WriterNode {
-  const partialPath = '/bench/complex-grid'
-  useIsland(partialPath, { render: () => <ComplexGridBody /> })
-  return (
-    <Partial path={partialPath}>
-      <ComplexGridBody />
-    </Partial>
-  )
-}
-
-function ComplexGridBody(): WriterNode {
-  const req = useRequest()
-
-  // Read selection params from query (mode buttons / cells patch these).
-  // NOTE: 0 is a valid row/col index — use an explicit presence check, not
-  // `Number(x) || -1`, which would collapse selRow=0/selCol=0 into "no selection".
-  const selRowRaw = req.query.selRow
-  const selColRaw = req.query.selCol
-  const selRow = selRowRaw !== undefined && selRowRaw !== '' ? Number(selRowRaw) : -1
-  const selCol = selColRaw !== undefined && selColRaw !== '' ? Number(selColRaw) : -1
-  const selMode = (req.query.selMode as SelectionMode) || 'cell'
-
-  // Grid state is a pure function of the query — fresh instance per render so
-  // the island partial re-render never depends on captured props/hooks.
-  const grid = new GridState()
-  grid.setSelectionMode(selMode)
-  // Column-header clicks set selRow=-1 with a real selCol — allow selection when
-  // either coordinate is valid so column mode can highlight via header clicks.
-  if (selRow >= 0 || selCol >= 0) grid.selectCell(selRow, selCol)
-  complexGridViewCount++
-
-  // Summary computed from current state
-  const summary = grid.getSummary()
-
-  // Direct row mapping — core WriterNode, no intermediate tree needed
-  const rowTree = grid.rows.map((row, i) =>
-    <GridRowComp row={row} cols={grid.columns} rowIdx={i} grid={grid} />
-  )
-
-  // Column headers with selection highlighting
-  const colHeaders = grid.columns.map((c, ci) => {
-    const isColSel = grid.isColHeaderHighlighted(ci)
-    return <th class={isColSel ? 'sel-col' : undefined} onclick={`__rc.patch({selRow:-1,selCol:${ci}}, '/bench/complex-grid')`}>{GRID_COLUMN_LABELS[c]}</th>
-  })
-
-  return (
-    <div>
       <div class="toolbar">
-        <div class="info">Showing <strong>{grid.rows.length}</strong> employees · Views: <strong>{complexGridViewCount}</strong> · Last updated: <strong>{grid.lastUpdated}</strong> · Mode: <strong>{grid.selectionMode}</strong></div>
+        <div class="info">Showing <strong>{grid.value.rows.length}</strong> employees · Views: <strong>{grid.value.viewCount}</strong> · Last updated: <strong>{lastUpdated}</strong> · Mode: <strong>{grid.value.selectionMode}</strong></div>
         <div class="sel-modes">
-          <button class={grid.selectionMode === 'cell' ? 'active' : undefined} onclick="__rc.patch({selMode:'cell'}, '/bench/complex-grid')">Cell</button>
-          <button class={grid.selectionMode === 'row' ? 'active' : undefined} onclick="__rc.patch({selMode:'row'}, '/bench/complex-grid')">Row</button>
-          <button class={grid.selectionMode === 'column' ? 'active' : undefined} onclick="__rc.patch({selMode:'column'}, '/bench/complex-grid')">Column</button>
+          <button class={grid.value.selectionMode === 'cell' ? 'active' : undefined} onclick="__rc('mode','cell')">Cell</button>
+          <button class={grid.value.selectionMode === 'row' ? 'active' : undefined} onclick="__rc('mode','row')">Row</button>
+          <button class={grid.value.selectionMode === 'column' ? 'active' : undefined} onclick="__rc('mode','column')">Column</button>
         </div>
       </div>
       <div class="container">
@@ -172,6 +134,70 @@ function ComplexGridBody(): WriterNode {
         </table>
         </div>
       </div>
-    </div>
+      <p class="bench-back"><a href="/">← Back to home</a></p>
+      {getClientRuntimeScripts(centerId, { sidecar: true })}
+    </HtmlPage>
   )
+}
+
+// ── Mutation components (return JSON — small response) ──────────────────
+
+/** Add row mutation */
+export function DataGridAddRow(): WriterNode {
+  const grid = useValue(() => new GridState())
+  const row = grid.value.addRow()
+  return <Json data={{ added: row.id, totalRows: grid.value.rows.length, viewCount: grid.value.viewCount }} />
+}
+
+/** Remove row mutation */
+export function DataGridRemoveRow(): WriterNode {
+  const grid = useValue(() => new GridState())
+  const removed = grid.value.removeRow()
+  return <Json data={{ removed, totalRows: grid.value.rows.length, viewCount: grid.value.viewCount }} />
+}
+
+/** Change cell mutation */
+export function DataGridChangeCell(): WriterNode {
+  const req = useRequest()
+  const grid = useValue(() => new GridState())
+  const rowIdx = Number(req.query.idx) || 0
+  const row = grid.value.changeCell(rowIdx)
+  return <Json data={{ changed: row?.id ?? null, newScore: row?.score ?? null, viewCount: grid.value.viewCount }} />
+}
+
+/** Reorder rows mutation */
+export function DataGridReorderRows(): WriterNode {
+  const req = useRequest()
+  const grid = useValue(() => new GridState())
+  const idx = Number(req.query.idx) || 0
+  const swapped = grid.value.reorderRows(idx)
+  return <Json data={{ swapped, idx, viewCount: grid.value.viewCount }} />
+}
+
+/** Reorder columns mutation */
+export function DataGridReorderCols(): WriterNode {
+  const req = useRequest()
+  const grid = useValue(() => new GridState())
+  const colIdx = Number(req.query.idx) || 0
+  const swapped = grid.value.reorderColumns(colIdx)
+  return <Json data={{ swapped, colIdx, columns: grid.value.columns, viewCount: grid.value.viewCount }} />
+}
+
+/** Select cell mutation */
+export function DataGridSelectCell(): WriterNode {
+  const req = useRequest()
+  const grid = useValue(() => new GridState())
+  const rowIdx = Number(req.query.row) || 0
+  const colIdx = Number(req.query.col) || 0
+  grid.value.selectCell(rowIdx, colIdx)
+  return <Json data={{ selected: { row: rowIdx, col: colIdx }, mode: grid.value.selectionMode, viewCount: grid.value.viewCount }} />
+}
+
+/** Set selection mode mutation */
+export function DataGridSelectionMode(): WriterNode {
+  const req = useRequest()
+  const grid = useValue(() => new GridState())
+  const mode = (req.query.mode as SelectionMode) || 'cell'
+  grid.value.setSelectionMode(mode)
+  return <Json data={{ mode, viewCount: grid.value.viewCount }} />
 }

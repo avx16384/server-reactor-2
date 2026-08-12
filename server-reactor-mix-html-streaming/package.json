@@ -17,7 +17,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "server-reactor": "workspace:*",
+    "server-reactor": "^0.16.0",
     "server-reactor-light-client": "workspace:*"
   },
   "peerDependencies": {

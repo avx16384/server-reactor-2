@@ -123,9 +123,7 @@ export class GridState {
 
   /** Should a cell be highlighted? (active cell in cell mode, or cell in selected row/column) */
   isCellHighlighted(rowIdx: number, colIdx: number): boolean {
-    // No selection at all when BOTH coordinates are -1 (e.g. a column header
-    // click selects colIdx with rowIdx=-1 — that must still highlight cells).
-    if (this.selectedCell.rowIdx < 0 && this.selectedCell.colIdx < 0) return false
+    if (this.selectedCell.rowIdx < 0) return false
     switch (this.selectionMode) {
       case 'cell': return this.selectedCell.rowIdx === rowIdx && this.selectedCell.colIdx === colIdx
       case 'row': return this.selectedCell.rowIdx === rowIdx
